@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>МАИ《Взлет》 — Интерактивный авиационный тренажёр</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-badge">МАИ</div>
+      <div>
+        <h1>МАИ《Взлет》 — Авиационный тренажёр</h1>
+        <small id="headerStats">340 вопросов • 15 интерактивных схем • Отечественная авиация</small>
+      </div>
+    </div>
+    <div class="header-right">
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-btn active" data-view="atlas">Интерактивный атлас</button>
+        <button class="nav-btn" data-view="train">Тренировочный тест (40)</button>
+        <button class="nav-btn" data-view="exam">Экзамен (40 мин)</button>
+        <button class="nav-btn" data-view="editor">Редактор зон</button>
+      </nav>
+      <label class="author-toggle" id="authorModeLabel" title="Показывать точные имена файлов для добавления реальных фото">
+        <input type="checkbox" id="authorModeCheck">
+        <span>Режим автора: фото</span>
+      </label>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== 1. ИНТЕРАКТИВНЫЙ АТЛАС ==================== -->
+  <section id="view-atlas" class="view active">
+    <div class="panel">
+      <div class="toolbar">
+        <label style="font-weight:600;font-size:14px;">Схема:</label>
+        <select id="atlasSchemeSelect" style="max-width:480px;"></select>
+        <span class="pill accent" id="atlasZoneCount"></span>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div id="atlasStage"></div>
+          <div class="part-photo-bar" id="atlasPhotoBar">
+            <span>Наведите на деталь схемы для просмотра реального фото (при наличии в <code>images/parts/</code>).</span>
+          </div>
+          <div class="zone-list" id="atlasZoneChips"></div>
+        </div>
+        <div class="panel info-card" style="background:var(--bg);margin:0;">
+          <h3 id="atlasSchemeTitle">Выберите узел на схеме</h3>
+          <p id="atlasSchemeDesc" style="color:var(--muted);font-size:13.5px;margin-top:0;"></p>
+          <div id="atlasZoneDetails" style="color:var(--muted);font-size:14px;">
+            Нажмите на любой выделенный элемент конструкции или кнопку под схемой, чтобы увидеть его назначение и особенности применения.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. ТРЕНИРОВОЧНЫЙ ТЕСТ (40 ВОПРОСОВ, БЕЗ ТАЙМЕРА) ==================== -->
+  <section id="view-train" class="view">
+    <div class="panel">
+      <div class="toolbar">
+        <select id="trainTopicSelect" style="max-width:340px;">
+          <option value="all">Все темы (случайные 40 без повторов)</option>
+          <option value="military_layout">Конструкция и компоновка истребителя</option>
+          <option value="wings_tail">Типы крыльев и оперение</option>
+          <option value="mechanization">Механизация крыла</option>
+          <option value="gear">Шасси и посадочные устройства</option>
+          <option value="engines_systems">Воздухозаборники, двигатели и системы</option>
+          <option value="military_types">Классификация и силуэты военных самолётов</option>
+          <option value="aero_highspeed">Аэродинамика больших скоростей и сверхманёвренность</option>
+          <option value="structure_strength">Прочность, силовой набор и аэроупругость</option>
+          <option value="avionics_hud">ИЛС, БРЭО и вооружение</option>
+          <option value="systems_survival">Системы спасения, ЭДСУ и живучесть</option>
+          <option value="tactics_strategic">Тактика и стратегическая авиация</option>
+          <option value="schools_kb">Отечественные конструкторские школы</option>
+          <option value="emergencies">Особые случаи в полёте</option>
+          <option value="civil">Гражданская авиация (база)</option>
+          <option value="civil_advanced">Гражданская авиация (углублённо)</option>
+        </select>
+        <select id="trainFormatSelect" style="max-width:250px;">
+          <option value="all">Все форматы</option>
+          <option value="graphic">Только со схемами</option>
+          <option value="multi">Только множественный выбор</option>
+          <option value="text">Только текстовые</option>
+        </select>
+        <button class="btn btn-primary" id="trainRestartBtn">Новая подборка (40)</button>
+        <span class="pill ok" id="trainScorePill">Баллы: 0 / 0</span>
+      </div>
+      <div class="q-map" id="trainMap"></div>
+      <div id="trainCard"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. ЭКЗАМЕНАЦИОННЫЙ ТЕСТ (40 ВОПРОСОВ, 40 МИНУТ) ==================== -->
+  <section id="view-exam" class="view">
+    <div id="examSetup" class="panel">
+      <h2 style="margin-top:0;">Экзаменационное тестирование — МАИ《Взлет》</h2>
+      <p style="color:var(--muted);margin-top:0;font-size:14px;">
+        40 уникальных случайных вопросов без повторов (сбалансированная подборка со схемами и теорией), строгий таймер <strong>40 минут</strong>.
+        Шкала оценок: <strong>5</strong> (85–100% / 34–40), <strong>4</strong> (70–84% / 28–33), <strong>3</strong> (55–69% / 22–27), <strong>2</strong> (менее 55%).
+        За вопросы с несколькими ответами начисляется 1 балл при точном выборе или 0,5 балла при частичном выборе без неверных вариантов.
+      </p>
+      <div class="form-row">
+        <div>
+          <label class="field-lbl" for="regLastName">Фамилия *</label>
+          <input type="text" id="regLastName" placeholder="Иванов" required>
+        </div>
+        <div>
+          <label class="field-lbl" for="regFirstName">Имя *</label>
+          <input type="text" id="regFirstName" placeholder="Иван" required>
+        </div>
+        <div>
+          <label class="field-lbl" for="regMiddleName">Отчество *</label>
+          <input type="text" id="regMiddleName" placeholder="Иванович" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label class="field-lbl" for="regCourse">Курс *</label>
+          <select id="regCourse">
+            <option value="">Выберите курс...</option>
+            <option value="1">1 курс</option>
+            <option value="2">2 курс</option>
+            <option value="3">3 курс</option>
+            <option value="4">4 курс</option>
+            <option value="5">5 курс</option>
+            <option value="6">6 курс</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-lbl" for="regSpecialty">Специальность / группа *</label>
+          <input type="text" id="regSpecialty" placeholder="Например: Самолётостроение, АО-202С-25" required>
+        </div>
+      </div>
+      <div id="regError" style="color:#fca5a5;font-size:13px;margin-bottom:10px;display:none;"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-primary" id="examStartBtn">Начать экзамен (40 вопросов • 40 мин)</button>
+        <span class="pill" id="serverStatusPill">Автономный режим (локальный CSV-отчёт)</span>
+      </div>
+    </div>
+
+    <div id="examActive" class="panel" style="display:none;">
+      <div class="q-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span class="pill accent" id="examProgressLabel">Вопрос 1 из 40</span>
+          <span class="pill" id="examStudentBadge"></span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="pill warn timer-pill" id="examTimerPill">40:00</span>
+          <button class="btn btn-sm btn-danger" id="examFinishNowBtn">Завершить экзамен</button>
+        </div>
+      </div>
+      <div class="q-map" id="examMap"></div>
+      <div id="examQuestionArea"></div>
+    </div>
+
+    <div id="examResults" class="panel" style="display:none;"></div>
+  </section>
+
+  <!-- ==================== 4. РЕДАКТОР ЗОН ==================== -->
+  <section id="view-editor" class="view">
+    <div class="panel">
+      <h2 style="margin-top:0;">Визуальный редактор зон для своих чертежей</h2>
+      <p style="color:var(--muted);margin-top:0;font-size:14px;">
+        Загрузите изображение самолёта (PNG / JPG), выделите мышкой прямоугольные зоны (координаты в %) и скопируйте готовый JSON или добавьте схему в локальный Атлас.
+      </p>
+      <div class="form-row">
+        <div>
+          <label class="field-lbl">1. Выберите изображение</label>
+          <input type="file" id="edFileInput" accept="image/*">
+        </div>
+        <div>
+          <label class="field-lbl">Идентификатор схемы (латиницей)</label>
+          <input type="text" id="edSchemeId" value="custom_aircraft_1">
+        </div>
+        <div>
+          <label class="field-lbl">Название схемы</label>
+          <input type="text" id="edSchemeTitle" value="Пользовательский чертёж">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div id="edCanvasPlaceholder" style="padding:36px;text-align:center;border:1px dashed var(--border);border-radius:10px;color:var(--muted);">
+            Загрузите изображение выше, затем выделите мышкой нужные элементы на чертеже.
+          </div>
+          <div id="edCanvasWrap" class="editor-canvas-wrap" style="display:none;">
+            <img id="edPreviewImg" alt="Чертёж">
+            <div id="edBoxesLayer"></div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong>Размеченные зоны (<span id="edCount">0</span>)</strong>
+            <button class="btn btn-sm btn-danger" id="edClearBtn">Очистить</button>
+          </div>
+          <div id="edZoneList" style="max-height:200px;overflow-y:auto;margin-bottom:10px;"></div>
+          <label class="field-lbl">Готовый JSON схемы</label>
+          <textarea id="edJsonOutput" class="code-out" readonly></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button class="btn btn-primary btn-sm" id="edCopyBtn">Копировать JSON</button>
+            <button class="btn btn-ok btn-sm" id="edAddToAtlasBtn">Добавить в локальный Атлас</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Всплывающее превью реального фото при наведении -->
+<div class="part-hover-popup" id="hoverPopup"></div>
+
+<!-- Лайтбокс для крупного просмотра фото -->
+<div class="lightbox" id="photoLightbox">
+  <div class="lightbox-inner">
+    <img id="lightboxImg" alt="Реальное фото">
+    <div class="lightbox-cap" id="lightboxCap"></div>
+  </div>
+</div>
+
+<!-- SCRIPTS_START -->
+<script src="data/schemes_1.js"></script>
+<script src="data/schemes_2.js"></script>
+<script src="data/questions_1.js"></script>
+<script src="data/questions_2.js"></script>
+<script src="data/questions_3.js"></script>
+<script src="data/questions_4.js"></script>
+<script src="data/questions_5.js"></script>
+<script src="js/scheme-engine.js"></script>
+<script src="js/app.js"></script>
+<!-- SCRIPTS_END -->
+</body>
+</html>
